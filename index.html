@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pati Günlüğü</title>
+<meta name="theme-color" content="#f4ecdf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pati">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4ecdf,#211a15);--card:light-dark(#fffaf2,#30261e);--ink:light-dark(#4b3a2d,#f3e6d4);--soft:light-dark(#8c7562,#bba58f);--line:light-dark(#e7d9c4,#4a3b2f);--car:light-dark(#c4895a,#d9a06f);--car2:light-dark(#f1dfc8,#45362a);--pink:#e9a59b;--r1:#e2674f;--r2:#dc9a2e;--r3:#5f9e92;--ok:light-dark(#6f9a5c,#a5c08f);--bad:light-dark(#c9765f,#e0917a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.q{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.wrap{max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.cat{display:block;width:150px;height:100px;margin:0 auto -6px;position:relative;z-index:1}
+.card{position:relative;z-index:2;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:24px 20px 22px;box-shadow:0 10px 30px #6b4a2a14}
+.login{padding-top:10vh;text-align:center}
+.login h1{font-size:34px;margin-bottom:6px}
+.login p{color:var(--soft);margin:0 0 20px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick button{min-height:110px;border-radius:22px;background:var(--car2);font:800 24px "Baloo 2",sans-serif;border:3px solid transparent;transition:.2s}
+.pick button.sel{border-color:var(--car);background:var(--card)}
+.pick button:disabled{opacity:.4;cursor:default}
+.pick small{display:block;font:700 13px Nunito,sans-serif;color:var(--soft)}
+.go{width:100%;min-height:52px;border-radius:18px;background:var(--car);color:#fff;font-weight:800;font-size:17px;margin-top:16px}
+.go:disabled{opacity:.4;cursor:default}
+.lock{font-size:13px;color:var(--soft);margin-top:12px}
+.steps{text-align:start;margin:0;padding-left:22px;font-weight:700}
+.steps li{margin:8px 0}
+.err{color:var(--bad);font-weight:800;font-size:14px;margin-top:10px}
+
+.hello{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 0}
+.hello h1{font-size:28px}
+.date{color:var(--soft);font-size:14px;font-weight:700}
+.stage{margin-top:22px}
+.paws{display:flex;justify-content:center;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.paws svg{width:16px;height:16px;fill:var(--line);transition:fill .2s}
+.paws svg.on{fill:var(--car)}
+.q{font-size:clamp(26px,7vw,32px);text-align:center;margin:4px 0 22px;min-height:2.2em;display:flex;align-items:center;justify-content:center}
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;border-radius:18px;background:var(--car2);font-weight:800;font-size:17px;transition:transform .12s,background .2s}
+.opt:active{transform:scale(.97)}
+.opt.sel{background:var(--car);color:#fff}
+.yn{grid-template-columns:1fr 1fr}
+.mood{grid-template-columns:repeat(3,1fr)}
+.mood .opt{font-size:44px;min-height:86px;line-height:1}
+.mood .opt small{display:block;font-size:13px;margin-top:4px}
+.num{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:6px}
+.num b{font:700 64px/1 "Baloo 2",sans-serif;min-width:1.4em;text-align:center}
+.num button{width:56px;height:56px;border-radius:50%;background:var(--car2);font-size:28px;font-weight:800}
+textarea{width:100%;font:600 17px/1.45 Nunito,sans-serif;color:var(--ink);background:var(--car2);border:2px solid transparent;border-radius:18px;padding:14px;resize:none}
+textarea:focus{outline:none;border-color:var(--car)}
+.cnt{text-align:right;font-size:13px;color:var(--soft);margin-top:4px}
+.back{margin-top:14px;min-height:44px;padding:0 12px;color:var(--soft);font-weight:700;font-size:15px}
+
+.seg{display:flex;background:var(--car2);border-radius:999px;padding:4px;margin:2px 0 16px}
+.seg button{flex:1;min-height:42px;border-radius:999px;font-weight:800;color:var(--soft);transition:.2s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px #0000001a}
+.sumhead{display:flex;justify-content:space-between;align-items:flex-end;margin:0 2px 14px}
+.sumhead h1{font-size:clamp(30px,8vw,38px)}
+.sumhead .date{display:block}
+.face{width:52px;height:52px;border-radius:50%;background:var(--car2);display:grid;place-items:center;font-size:30px;flex:none}
+.box{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px;margin-bottom:12px}
+.box h3{font-size:19px;margin-bottom:10px}
+.box p{margin:0}
+.today{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.ring{display:block;width:100%;height:auto}
+.ring circle{fill:none;stroke-linecap:round}
+.ring .arc{transition:stroke-dashoffset 1.2s cubic-bezier(.3,.8,.3,1)}
+.leg div{margin-bottom:8px}
+.leg span{display:block;font-weight:800;font-size:15px}
+.leg b{font:800 24px/1.1 "Baloo 2",sans-serif}
+.leg small{color:var(--soft);font-size:13px;font-weight:700}
+.waiting{color:var(--soft);font-weight:800;text-align:center;margin-top:10px}
+.poke{margin-top:14px;min-height:52px;width:100%;border-radius:16px;background:var(--r1);color:#fff;font:800 18px "Baloo 2",sans-serif;transition:transform .12s}
+.poke:active{transform:scale(.97)}
+.poke:disabled{background:var(--car2);color:var(--soft);cursor:default}
+.quote{font:700 20px/1.35 "Baloo 2",sans-serif}
+.quote::before{content:"“";color:var(--car);font-size:40px;line-height:0;vertical-align:-14px;margin-right:4px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;font-weight:800;color:var(--soft)}
+.week .t{color:var(--ink)}
+.week svg{width:100%;max-width:40px;margin:2px auto 0;display:block}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px}
+.tile span{font-weight:800;font-size:14px}
+.tile b{display:block;font:800 26px/1.15 "Baloo 2",sans-serif;margin-top:6px;white-space:nowrap}
+.tile small{color:var(--soft);font-size:13px;font-weight:700}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px dashed var(--line);font-weight:700}
+.checks li:first-child{border:0}
+.checks i{font-style:normal;font-weight:800}
+.checks .g{color:var(--ok)}.checks .r{color:var(--bad)}
+.streak{display:flex;gap:12px;align-items:center;font-weight:800}
+.streak b{font:800 34px/1 "Baloo 2",sans-serif;color:var(--car)}
+.notif{display:flex;gap:12px;align-items:center}
+.notif p{flex:1;font-weight:700;font-size:14px}
+.notif button{min-height:44px;padding:0 16px;border-radius:14px;background:var(--car);color:#fff;font-weight:800;white-space:nowrap}
+.edit{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;color:var(--soft);font-weight:700}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));width:min(420px,calc(100% - 24px));transform:translate(-50%,-160%);transition:transform .45s cubic-bezier(.3,1.3,.5,1);z-index:9;background:light-dark(#fffdf8f2,#3a2f26f2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:22px;padding:12px 16px;box-shadow:0 12px 30px #0000002e;font-weight:700}
+.toast.on{transform:translate(-50%,0)}
+.loading{text-align:center;color:var(--soft);font-weight:800;padding-top:30vh}
+@media(max-width:380px){.today{grid-template-columns:120px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cat" viewBox="0 0 150 100">
+    <path d="M112 92 C138 88 146 60 132 50" fill="none" stroke="#c4895a" stroke-width="9" stroke-linecap="round"/>
+    <path d="M30 100 C30 60 44 40 75 40 C106 40 120 60 120 100Z" fill="#d9a06f"/>
+    <path d="M38 34 L44 6 L64 26Z M112 34 L106 6 L86 26Z" fill="#d9a06f"/>
+    <path d="M44 28 L47 14 L57 25Z M106 28 L103 14 L93 25Z" fill="#e9a59b"/>
+    <ellipse cx="75" cy="44" rx="40" ry="30" fill="#e3b081"/>
+    <path d="M60 22 q4 6 0 12 M75 18 v14 M90 22 q-4 6 0 12" stroke="#c4895a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="60" cy="48" rx="4.5" ry="6" fill="#4b3a2d"/><ellipse cx="90" cy="48" rx="4.5" ry="6" fill="#4b3a2d"/>
+    <path d="M71 57 h8 l-4 4z" fill="#e9a59b"/>
+    <path d="M75 61 q-4 5 -9 2 M75 61 q4 5 9 2" stroke="#4b3a2d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M50 58 h-20 M50 62 l-18 5 M100 58 h20 M100 62 l18 5" stroke="#4b3a2d" stroke-width="1.5" opacity=".5"/>
+    <ellipse cx="55" cy="99" rx="11" ry="6" fill="#e3b081"/><ellipse cx="95" cy="99" rx="11" ry="6" fill="#e3b081"/>
+  </symbol>
+</svg>
+
+<div id="loading" class="loading">Miyav…</div>
+
+<section id="install" class="login" hidden>
+  <svg class="cat"><use href="#cat"/></svg>
+  <div class="card">
+    <h1>Önce ana ekrana ekle</h1>
+    <p>Bildirimlerin gelmesi ve girişin kalıcı olması için uygulamayı ana ekrandan açman gerekiyor.</p>
+    <ol class="steps">
+      <li>Safari'nin altındaki <b>Paylaş</b> düğmesine dokun.</li>
+      <li><b>Ana Ekrana Ekle</b>'yi seç.</li>
+      <li>Ana ekrandaki kedi simgesinden uygulamayı aç.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="login" class="login" hidden>
+  <svg class="cat"><use href="#cat"/></svg>
+  <div class="card">
+    <h1>Miyav! Sen kimsin?</h1>
+    <p>Pati Günlüğü'ne hoş geldin.</p>
+    <div class="pick"><button data-n="Sezer">Sezer</button><button data-n="Nehir">Nehir</button></div>
+    <button class="go" id="loginGo" disabled>Devam et</button>
+    <div class="lock">Bu seçim bu telefonda kalıcıdır, sonradan değiştirilemez.</div>
+    <div class="err" id="loginErr" hidden></div>
+  </div>
+</section>
+
+<section id="ask" hidden>
+  <div class="hello"><h1 id="hi"></h1><span class="date" data-date></span></div>
+  <div class="stage">
+    <svg class="cat"><use href="#cat"/></svg>
+    <div class="card">
+      <div class="paws" id="paws"></div>
+      <h2 class="q" id="q"></h2>
+      <div id="ans"></div>
+      <div class="err" id="saveErr" hidden style="text-align:center"></div>
+      <div style="text-align:center"><button class="back" id="back">‹ Geri</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="sum" hidden>
+  <div class="seg" role="group" aria-label="Kimin özeti"><button id="vOther" aria-pressed="true"></button><button id="vMe" aria-pressed="false">Ben</button></div>
+  <div class="sumhead"><div><span class="date" data-date></span><h1 id="sumTitle"></h1></div><div class="face" id="face"></div></div>
+  <div class="box">
+    <h3>Bugünkü halkalar</h3>
+    <div class="today"><div id="bigRing"></div><div class="leg" id="leg"></div></div>
+    <p class="waiting" id="waiting" hidden></p>
+    <button class="poke" id="poke"></button>
+  </div>
+  <div class="box notif" id="notif" hidden><p>Seni dürttüklerinde haberin olsun.</p><button id="notifBtn">Bildirimleri aç</button></div>
+  <div id="detail">
+    <div class="box" id="noteBox"><h3>Günün cümlesi</h3><p class="quote" id="quote"></p></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="box"><h3>Beslenme</h3><ul class="checks" id="checks"></ul></div>
+  </div>
+  <div class="box"><h3>Bu hafta</h3><div class="week" id="week"></div></div>
+  <div class="box streak"><b id="streak">0</b><span id="streakTxt"></span></div>
+  <button class="edit" id="edit">Bugünün cevaplarını baştan doldur</button>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+{
+const SB='https://aplzlpnbvvolummahdwr.supabase.co';
+const KEY='sb_publishable_Oe3F6y5qEBnab8D4m60syA_of2YPHrZ';
+const VAPID='BFTr_uFF5L9bCIYlaJPaRFaQg3YddwnxtRYzbvqGdkMP0TfqDijRhCORWDR4vDZrzNSvhLaKV3NOD95YoyF4FM4';
+
+const Q=[
+ {id:'ex',q:'Bugün egzersiz yaptın mı?',t:'yn'},
+ {id:'exloc',q:'Nerede spor yaptın?',o:['Evde','Spor salonunda'],cond:a=>a.ex==='Evet'},
+ {id:'steps',q:'Kaç adım attın?',o:['10.000+','5–10 bin','5 binden az']},
+ {id:'meals',q:'Kaç öğün yemek yedin?',t:'num'},
+ {id:'ff',q:'Fast food yedin mi?',t:'yn'},
+ {id:'sweet',q:'Tatlı / şeker yedin mi?',t:'yn'},
+ {id:'veg',q:'Sebze / meyve yedin mi?',t:'yn'},
+ {id:'water',q:'Ne kadar su içtin?',o:['3 litreden fazla','1–3 litre','1 litreden az']},
+ {id:'sleep',q:'Kaç saat uyudun?',o:['7 saatten fazla','5–7 saat','5 saatten az']},
+ {id:'mood',q:'Bugün kendini nasıl hissettin?',t:'mood',o:['😿','😺','😻'],l:['Kötü','İdare','Harika']},
+ {id:'note',q:'Günün hakkında bir cümle',t:'text'}
+];
+const byId=id=>Q.find(q=>q.id===id);
+const OTHER={Sezer:'Nehir',Nehir:'Sezer'};
+const GEN={Sezer:"Sezer'in",Nehir:"Nehir'in"},ACC={Sezer:"Sezer'i",Nehir:"Nehir'i"},DAT={Sezer:"Sezer'e",Nehir:"Nehir'e"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayOff=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d};
+let today=ymd(new Date());
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+
+let token=ls.get('pati_token'),me=null,entries=[],lastPoke=null,draft={},step=0,picked=null,view='other',mode='load';
+
+async function rpc(fn,body){
+  const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const err=new Error((j&&j.message)||('HTTP '+r.status));err.status=r.status;throw err}
+  return j;
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3800)}
+const paw=c=>`<svg viewBox="0 0 24 24" class="${c||''}"><ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="5" cy="9" r="2.6"/><circle cx="9.5" cy="5" r="2.6"/><circle cx="14.5" cy="5" r="2.6"/><circle cx="19" cy="9" r="2.6"/></svg>`;
+const active=()=>Q.filter(q=>!q.cond||q.cond(draft));
+const entry=(name,day)=>(entries.find(e=>e.name===name&&e.day===day)||{}).a;
+
+function rings(a){
+  if(!a)return [0,0,0];
+  const lvl=(v,id)=>[.5,.3,.1][byId(id).o.indexOf(v)]??0;
+  const m=(a.ex==='Evet'?.5:0)+lvl(a.steps,'steps');
+  const n=(a.ff==='Hayır'?.25:0)+(a.sweet==='Hayır'?.25:0)+(a.veg==='Evet'?.25:0)+(a.meals>=2&&a.meals<=4?.25:.1);
+  const r=lvl(a.water,'water')+lvl(a.sleep,'sleep');
+  return [m,n,r].map(x=>Math.min(1,Math.round(x*100)/100));
+}
+function ringSvg(v,big,anim){
+  const cols=['var(--r1)','var(--r2)','var(--r3)'],sw=big?14:16,gap=sw+3;
+  return `<svg class="ring" viewBox="0 0 120 120">`+v.map((p,i)=>{
+    const r=60-sw/2-1-i*gap,L=2*Math.PI*r,off=p<=0?L:L*(1-p);
+    return `<circle cx="60" cy="60" r="${r}" stroke="${cols[i]}" stroke-width="${sw}" opacity=".18"/>`+
+     (p>0?`<circle class="arc" cx="60" cy="60" r="${r}" stroke="${cols[i]}" stroke-width="${sw}" stroke-dasharray="${L}" stroke-dashoffset="${anim?L:off}" data-off="${off}" transform="rotate(-90 60 60)"/>`:'');
+  }).join('')+`</svg>`;
+}
+
+function screen(id){for(const s of ['loading','install','login','ask','sum'])$(s).hidden=s!==id;mode=id}
+
+async function boot(){
+  document.querySelectorAll('[data-date]').forEach(e=>e.textContent=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'}));
+  if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('sw.js')}catch(e){}}
+  if(!token){
+    if(isIOS&&!standalone){screen('install');return}
+    await showLogin();return;
+  }
+  try{await refresh();}catch(e){
+    if(/unauthorized/.test(e.message)){ls.del('pati_token');token=null;await showLogin();return}
+    $('loading').textContent='Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';return;
+  }
+  ensurePush(false);
+  route();
+}
+async function refresh(){
+  today=ymd(new Date());
+  const s=await rpc('get_state',{p_token:token,p_from:ymd(dayOff(-60))});
+  me=s.me;entries=s.entries||[];lastPoke=s.lastPoke?new Date(s.lastPoke):null;
+}
+function route(){
+  if(entry(me,today)){screen('sum');view='other';renderSum()}
+  else{draft={};step=0;screen('ask');$('hi').textContent=`Selam ${me}!`;renderAsk()}
+}
+
+async function showLogin(){
+  screen('login');
+  try{const c=await rpc('claimed');document.querySelectorAll('.pick button').forEach(b=>{if(c&&c[b.dataset.n]){b.disabled=true;b.innerHTML=`${b.dataset.n}<small>bağlı bir telefon var</small>`}})}catch(e){}
+}
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{
+  if(b.disabled)return;picked=b.dataset.n;
+  document.querySelectorAll('.pick button').forEach(x=>x.classList.toggle('sel',x===b));
+  $('loginGo').disabled=false;$('loginGo').textContent=`${picked} olarak devam et`;
+});
+$('loginGo').onclick=async()=>{
+  if(!picked)return;$('loginGo').disabled=true;$('loginErr').hidden=true;
+  try{token=await rpc('claim',{p_name:picked});ls.set('pati_token',token);await refresh();route();ensurePush(false)}
+  catch(e){$('loginErr').hidden=false;$('loginErr').textContent=/taken/.test(e.message)?`${picked} zaten başka bir telefonda bağlı.`:'Bir sorun oldu, tekrar dene.';$('loginGo').disabled=false}
+};
+
+function renderAsk(){
+  const A=active(),q=A[step];
+  $('paws').innerHTML=A.map((_,i)=>paw(i<=step?'on':'')).join('');
+  $('q').textContent=q.q;$('saveErr').hidden=true;
+  $('back').style.visibility=step===0?'hidden':'visible';
+  if(q.t==='num'){
+    let v=draft.meals??3;
+    $('ans').innerHTML=`<div class="num"><button id="mn" aria-label="Azalt">−</button><b id="nv">${v}</b><button id="pl" aria-label="Artır">+</button></div><button class="go" id="ok">Devam</button>`;
+    const set=x=>{v=Math.max(0,Math.min(10,x));$('nv').textContent=v};
+    $('mn').onclick=()=>set(v-1);$('pl').onclick=()=>set(v+1);$('ok').onclick=()=>answer(v);return;
+  }
+  if(q.t==='text'){
+    $('ans').innerHTML=`<textarea id="tx" maxlength="140" rows="3" placeholder="Örn. Salonda harika bir gündü ama tatlıya yenik düştüm"></textarea><div class="cnt" id="cnt"></div><button class="go" id="ok">Bitir</button>`;
+    const tx=$('tx');tx.value=draft.note||'';
+    const upd=()=>$('cnt').textContent=`${tx.value.length}/140`;upd();tx.oninput=upd;
+    $('ok').onclick=()=>answer(tx.value.trim());return;
+  }
+  const opts=q.t==='yn'?['Evet','Hayır']:q.o;
+  const cls=q.t==='mood'?'mood':(q.t==='yn'||opts.length===2)?'yn':'';
+  $('ans').innerHTML=`<div class="opts ${cls}">${opts.map((o,i)=>`<button class="opt${draft[q.id]===o?' sel':''}" data-v="${esc(o)}">${esc(o)}${q.l?`<small>${q.l[i]}</small>`:''}</button>`).join('')}</div>`;
+  $('ans').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{b.classList.add('sel');setTimeout(()=>answer(b.dataset.v),200)});
+}
+async function answer(v){
+  const A=active();draft[A[step].id]=v;
+  if(draft.ex==='Hayır')delete draft.exloc;
+  if(step<active().length-1){step++;renderAsk();return}
+  const ok=$('ok');if(ok){ok.disabled=true;ok.textContent='Kaydediliyor…'}
+  try{
+    await rpc('save_entry',{p_token:token,p_day:today,p_answers:draft});
+    await refresh();screen('sum');view='other';renderSum();
+  }catch(e){
+    $('saveErr').hidden=false;$('saveErr').textContent='Kaydedilemedi, internetini kontrol edip tekrar dene.';
+    if(ok){ok.disabled=false;ok.textContent='Bitir'}
+  }
+}
+$('back').onclick=()=>{if(step>0){step--;renderAsk()}};
+
+function streak(){
+  const both=d=>entry('Sezer',d)&&entry('Nehir',d);
+  let n=0,i=both(today)?0:-1;
+  while(i>-61&&both(ymd(dayOff(i)))){n++;i--}
+  return n;
+}
+function renderSum(){
+  const o=OTHER[me],isMe=view==='me',who=isMe?me:o;
+  const a=entry(who,today),v=rings(a),pct=x=>Math.round(x*100)+'%';
+  $('vOther').textContent=o;$('vOther').setAttribute('aria-pressed',!isMe);$('vMe').setAttribute('aria-pressed',isMe);
+  $('sumTitle').textContent=isMe?'Senin günün':`${GEN[o]} günü`;
+  $('face').textContent=a?a.mood:'😴';
+  $('bigRing').innerHTML=ringSvg(v,true,true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('bigRing').querySelectorAll('.arc').forEach(c=>c.style.strokeDashoffset=c.dataset.off)));
+  const names=[['Hareket','egzersiz + adım'],['Beslenme','4 alışkanlık'],['Dinlenme','su + uyku']];
+  $('leg').innerHTML=names.map(([n,s],i)=>`<div><span style="color:var(--r${i+1})">${n}</span><b>${a?pct(v[i]):'–'}</b> <small>${s}</small></div>`).join('');
+  $('waiting').hidden=!!a;$('waiting').textContent=`${o} bugün henüz doldurmadı. Bir dürt bakalım!`;
+  $('detail').hidden=!a;
+  const cool=lastPoke&&(Date.now()-lastPoke.getTime()<10*60*1000);
+  $('poke').hidden=isMe;$('poke').disabled=!!cool;
+  $('poke').textContent=cool?`${ACC[o]} dürttün ✓`:`${ACC[o]} dürt 👉`;
+  if(a){
+    $('noteBox').hidden=!a.note;$('quote').textContent=a.note||'';
+    const sh=s=>String(s??'').replace(' litreden',' L').replace(' litre',' L').replace(' saatten',' sa').replace(' saat',' sa');
+    const T=[['Egzersiz',a.ex,a.ex==='Evet'?a.exloc:'bugün dinlenme','r1'],['Adım',a.steps,'adım','r1'],['Su',sh(a.water),'','r3'],['Uyku',sh(a.sleep),'','r3']];
+    $('tiles').innerHTML=T.map(([t,b,s,c])=>`<div class="tile"><span style="color:var(--${c})">${t}</span><b>${esc(b)}</b><small>${esc(s)}</small></div>`).join('');
+    const C=[['Öğün',esc(a.meals)+' öğün',a.meals>=2&&a.meals<=4],['Fast food',a.ff==='Hayır'?'Yemedi':'Yedi',a.ff==='Hayır'],['Tatlı / şeker',a.sweet==='Hayır'?'Yemedi':'Yedi',a.sweet==='Hayır'],['Sebze / meyve',a.veg==='Evet'?'Yedi':'Yemedi',a.veg==='Evet']];
+    $('checks').innerHTML=C.map(([l,t,g])=>`<li><span>${l}</span><i class="${g?'g':'r'}">${t}</i></li>`).join('');
+  }
+  const dn=['Pz','Pt','Sa','Ça','Pe','Cu','Ct'];
+  $('week').innerHTML=Array.from({length:7},(_,k)=>{const d=dayOff(k-6);return `<div class="${k===6?'t':''}">${dn[d.getDay()]}${ringSvg(rings(entry(who,ymd(d))),false,false)}</div>`}).join('');
+  const s=streak();$('streak').textContent=s;
+  $('streakTxt').textContent=s>0?'gündür ikiniz de dolduruyorsunuz. Seriyi bozmak yok!':'İkiniz de doldurunca seri başlıyor.';
+  $('edit').hidden=!isMe;
+  showNotifBox();
+}
+$('vOther').onclick=()=>{view='other';renderSum()};
+$('vMe').onclick=()=>{view='me';renderSum()};
+$('edit').onclick=()=>{draft=Object.assign({},entry(me,today)||{});step=0;screen('ask');$('hi').textContent=`Selam ${me}!`;renderAsk()};
+
+$('poke').onclick=async()=>{
+  const o=OTHER[me];$('poke').disabled=true;
+  try{
+    const r=await fetch(`${SB}/functions/v1/poke`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({token})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===429){toast('Biraz bekle, 10 dakikada bir dürtebilirsin 🐾');lastPoke=new Date();}
+    else if(!r.ok)throw 0;
+    else{lastPoke=new Date();toast(j.sent>0?`${DAT[o]} dürtme gitti 👉`:`Dürtme kaydedildi ama ${o} henüz bildirimleri açmamış.`)}
+  }catch(e){toast('Gönderilemedi, tekrar dene.')}
+  renderSum();
+};
+
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&(!isIOS||standalone);
+function showNotifBox(){$('notif').hidden=!(pushOK()&&Notification.permission==='default')}
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function ensurePush(ask){
+  if(!pushOK()||!token)return;
+  try{
+    if(ask&&Notification.permission==='default')await Notification.requestPermission();
+    if(Notification.permission!=='granted')return;
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+    await rpc('save_push',{p_token:token,p_sub:sub.toJSON()});
+    if(ask)toast('Bildirimler açık 🐾');
+  }catch(e){if(ask)toast('Bildirimler açılamadı.')}
+  finally{if(mode==='sum')showNotifBox()}
+}
+$('notifBtn').onclick=()=>ensurePush(true);
+
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState!=='visible'||!token||!me)return;
+  try{const wasDay=today;await refresh();if(today!==wasDay)route();else if(mode==='sum')renderSum()}catch(e){}
+});
+setInterval(async()=>{if(document.visibilityState==='visible'&&mode==='sum'){try{await refresh();renderSum()}catch(e){}}},60000);
+
+boot();
+}
+</script>
+</body>
+</html>
