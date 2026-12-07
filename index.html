@@ -92,6 +92,10 @@ textarea:focus{outline:none;border-color:var(--car)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;font-weight:800;color:var(--soft)}
 .week .t{color:var(--ink)}
 .week svg{width:100%;max-width:40px;margin:2px auto 0;display:block}
+.week button{display:block;width:100%;padding:4px 0 10px;border-radius:12px;font:inherit;color:inherit;position:relative}
+.week button.sel{background:var(--car2);color:var(--ink)}
+.week button.sel::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--car)}
+.today-btn{min-height:36px;padding:0 14px;border-radius:999px;background:var(--car2);font-weight:800;font-size:14px;margin:-4px 2px 12px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .tile{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px}
 .tile span{font-weight:800;font-size:14px}
@@ -176,9 +180,10 @@ textarea:focus{outline:none;border-color:var(--car)}
 
 <section id="sum" hidden>
   <div class="seg" role="group" aria-label="Kimin özeti"><button id="vOther" aria-pressed="true"></button><button id="vMe" aria-pressed="false">Ben</button></div>
-  <div class="sumhead"><div><span class="date" data-date></span><h1 id="sumTitle"></h1></div><div class="face" id="face"></div></div>
+  <div class="sumhead"><div><span class="date" id="sumDate"></span><h1 id="sumTitle"></h1></div><div class="face" id="face"></div></div>
+  <button class="today-btn" id="toToday" hidden>‹ Bugüne dön</button>
   <div class="box">
-    <h3>Bugünkü halkalar</h3>
+    <h3 id="ringTitle">Bugünkü halkalar</h3>
     <div class="today"><div id="bigRing"></div><div class="leg" id="leg"></div></div>
     <p class="waiting" id="waiting" hidden></p>
     <button class="poke" id="poke"></button>
@@ -228,7 +233,7 @@ let today=ymd(new Date());
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 
-let token=ls.get('pati_token'),me=null,entries=[],lastPoke=null,draft={},step=0,picked=null,view='other',mode='load';
+let token=ls.get('pati_token'),me=null,entries=[],lastPoke=null,draft={},step=0,picked=null,view='other',mode='load',selDay=null;
 
 async function rpc(fn,body){
   const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
@@ -281,7 +286,7 @@ async function refresh(){
   me=s.me;entries=s.entries||[];lastPoke=s.lastPoke?new Date(s.lastPoke):null;
 }
 function route(){
-  if(entry(me,today)){screen('sum');view='other';renderSum()}
+  if(entry(me,today)){screen('sum');view='other';selDay=today;renderSum()}
   else{draft={};step=0;screen('ask');$('hi').textContent=`Selam ${me}!`;renderAsk()}
 }
 
@@ -330,7 +335,7 @@ async function answer(v){
   try{
     await rpc('save_entry',{p_token:token,p_day:today,p_answers:draft});
     notify('entry').catch(()=>{});
-    await refresh();screen('sum');view='other';renderSum();
+    await refresh();screen('sum');view='other';selDay=today;renderSum();
   }catch(e){
     $('saveErr').hidden=false;$('saveErr').textContent='Kaydedilemedi, internetini kontrol edip tekrar dene.';
     if(ok){ok.disabled=false;ok.textContent='Bitir'}
@@ -346,7 +351,12 @@ function streak(){
 }
 function renderSum(){
   const o=OTHER[me],isMe=view==='me',who=isMe?me:o;
-  const a=entry(who,today),v=rings(a),pct=x=>Math.round(x*100)+'%';
+  if(!selDay||selDay>today||selDay<ymd(dayOff(-6)))selDay=today;
+  const isToday=selDay===today;
+  const a=entry(who,selDay),v=rings(a),pct=x=>Math.round(x*100)+'%';
+  $('sumDate').textContent=new Date(selDay+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+  $('toToday').hidden=isToday;
+  $('ringTitle').textContent=isToday?'Bugünkü halkalar':'O günün halkaları';
   $('vOther').textContent=o;$('vOther').setAttribute('aria-pressed',!isMe);$('vMe').setAttribute('aria-pressed',isMe);
   $('sumTitle').textContent=isMe?'Senin günün':`${GEN[o]} günü`;
   $('face').textContent=a?a.mood:'😴';
@@ -354,10 +364,10 @@ function renderSum(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('bigRing').querySelectorAll('.arc').forEach(c=>c.style.strokeDashoffset=c.dataset.off)));
   const names=[['Hareket','egzersiz + adım'],['Beslenme','4 alışkanlık'],['Dinlenme','su + uyku']];
   $('leg').innerHTML=names.map(([n,s],i)=>`<div><span style="color:var(--r${i+1})">${n}</span><b>${a?pct(v[i]):'–'}</b> <small>${s}</small></div>`).join('');
-  $('waiting').hidden=!!a;$('waiting').textContent=`${o} bugün henüz doldurmadı. Bir dürt bakalım!`;
+  $('waiting').hidden=!!a;$('waiting').textContent=isToday?(isMe?'Bugün henüz doldurmadın.':`${o} bugün henüz doldurmadı. Bir dürt bakalım!`):(isMe?'Bu gün günlük doldurmamışsın.':`${o} bu gün günlük doldurmamış.`);
   $('detail').hidden=!a;
   const cool=lastPoke&&(Date.now()-lastPoke.getTime()<10*60*1000);
-  $('poke').hidden=isMe;$('poke').disabled=!!cool;
+  $('poke').hidden=isMe||!isToday;$('poke').disabled=!!cool;
   $('poke').textContent=cool?`${ACC[o]} dürttün ✓`:`${ACC[o]} dürt 👉`;
   if(a){
     $('noteBox').hidden=!a.note;$('quote').textContent=a.note||'';
@@ -368,12 +378,14 @@ function renderSum(){
     $('checks').innerHTML=C.map(([l,t,g])=>`<li><span>${l}</span><i class="${g?'g':'r'}">${t}</i></li>`).join('');
   }
   const dn=['Pz','Pt','Sa','Ça','Pe','Cu','Ct'];
-  $('week').innerHTML=Array.from({length:7},(_,k)=>{const d=dayOff(k-6);return `<div class="${k===6?'t':''}">${dn[d.getDay()]}${ringSvg(rings(entry(who,ymd(d))),false,false)}</div>`}).join('');
+  $('week').innerHTML=Array.from({length:7},(_,k)=>{const d=dayOff(k-6);const dd=ymd(d);return `<button data-d="${dd}" class="${k===6?'t ':''}${dd===selDay?'sel':''}" aria-label="${d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}" aria-pressed="${dd===selDay}">${dn[d.getDay()]}${ringSvg(rings(entry(who,dd)),false,false)}</button>`}).join('');
+  $('week').querySelectorAll('button').forEach(b=>b.onclick=()=>{selDay=b.dataset.d;renderSum();window.scrollTo({top:0,behavior:'smooth'})});
   const s=streak();$('streak').textContent=s;
   $('streakTxt').textContent=s>0?'gündür ikiniz de dolduruyorsunuz. Seriyi bozmak yok!':'İkiniz de doldurunca seri başlıyor.';
-  $('edit').hidden=!isMe;
+  $('edit').hidden=!isMe||!isToday;
   showNotifBox();
 }
+$('toToday').onclick=()=>{selDay=today;renderSum()};
 $('vOther').onclick=()=>{view='other';renderSum()};
 $('vMe').onclick=()=>{view='me';renderSum()};
 $('edit').onclick=()=>{draft=Object.assign({},entry(me,today)||{});step=0;screen('ask');$('hi').textContent=`Selam ${me}!`;renderAsk()};
