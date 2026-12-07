@@ -197,6 +197,7 @@ textarea:focus{outline:none;border-color:var(--car)}
   <div class="box"><h3>Bu hafta</h3><div class="week" id="week"></div></div>
   <div class="box streak"><b id="streak">0</b><span id="streakTxt"></span></div>
   <button class="edit" id="edit">Bugünün cevaplarını baştan doldur</button>
+  <button class="edit" id="wkey" style="font-size:13px;opacity:.8">Widget anahtarını kopyala</button>
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -233,6 +234,7 @@ let today=ymd(new Date());
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 
+{const m=location.hash.match(/^#k=([0-9a-f]{20,100})$/);if(m){ls.set('pati_token',m[1]);history.replaceState(null,'',location.pathname)}}
 let token=ls.get('pati_token'),me=null,entries=[],lastPoke=null,draft={},step=0,picked=null,view='other',mode='load',selDay=null;
 
 async function rpc(fn,body){
@@ -419,6 +421,7 @@ async function ensurePush(ask){
   finally{if(mode==='sum')showNotifBox()}
 }
 $('notifBtn').onclick=()=>ensurePush(true);
+$('wkey').onclick=async()=>{try{await navigator.clipboard.writeText(token);toast('Kopyalandı. Scriptable\'da yapıştır 🐾')}catch(e){toast('Kopyalanamadı, tekrar dene.')}};
 
 document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState!=='visible'||!token||!me)return;
