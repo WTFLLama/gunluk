@@ -321,8 +321,8 @@ function renderAsk(){
   if(q.t==='text'){
     $('ans').innerHTML=`<textarea id="tx" maxlength="140" rows="3" placeholder="Örn. Salonda harika bir gündü ama tatlıya yenik düştüm"></textarea><div class="cnt" id="cnt"></div><button class="go" id="ok">Bitir</button>`;
     const tx=$('tx');tx.value=draft.note||'';
-    const upd=()=>$('cnt').textContent=`${tx.value.length}/140`;upd();tx.oninput=upd;
-    $('ok').onclick=()=>answer(tx.value.trim());return;
+    const upd=()=>{$('cnt').textContent=`${tx.value.length}/140`;$('ok').disabled=!tx.value.trim()};upd();tx.oninput=upd;
+    $('ok').onclick=()=>{if(tx.value.trim())answer(tx.value.trim())};return;
   }
   const opts=q.t==='yn'?['Evet','Hayır']:q.o;
   const cls=q.t==='mood'?'mood':(q.t==='yn'||opts.length===2)?'yn':'';
