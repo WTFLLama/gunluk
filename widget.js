@@ -6,6 +6,8 @@ const SB = "https://aplzlpnbvvolummahdwr.supabase.co";
 const KEY = "sb_publishable_Oe3F6y5qEBnab8D4m60syA_of2YPHrZ";
 const APP = "https://wtfllama.github.io/gunluk/";
 const KC = "pati_gunlugu_token";
+// Widget'a basınca ana ekrandaki uygulamayı açan Kestirme'nin adı. Boş bırakılırsa tarayıcıda açar.
+const SHORTCUT = "Pati Aç";
 
 const C = {
   bg: Color.dynamic(new Color("#f4ecdf"), new Color("#211a15")),
@@ -86,7 +88,7 @@ function drawRings(v) {
 const w = new ListWidget();
 w.backgroundColor = C.bg;
 w.setPadding(12, 14, 12, 14);
-w.url = token ? `${APP}#k=${token}` : APP;
+w.url = SHORTCUT ? `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}` : (token ? `${APP}#k=${token}` : APP);
 w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
 
 const a = st ? st.a : null;
