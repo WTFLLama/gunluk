@@ -183,7 +183,7 @@ textarea:focus{outline:none;border-color:var(--car)}
     <p class="waiting" id="waiting" hidden></p>
     <button class="poke" id="poke"></button>
   </div>
-  <div class="box notif" id="notif" hidden><p>Seni dürttüklerinde haberin olsun.</p><button id="notifBtn">Bildirimleri aç</button></div>
+  <div class="box notif" id="notif" hidden><p>Dürtüldüğünde ve günlük doldurulduğunda haberin olsun.</p><button id="notifBtn">Bildirimleri aç</button></div>
   <div id="detail">
     <div class="box" id="noteBox"><h3>Günün cümlesi</h3><p class="quote" id="quote"></p></div>
     <div class="tiles" id="tiles"></div>
@@ -236,6 +236,7 @@ async function rpc(fn,body){
   if(!r.ok){const err=new Error((j&&j.message)||('HTTP '+r.status));err.status=r.status;throw err}
   return j;
 }
+const notify=kind=>fetch(`${SB}/functions/v1/notify`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({token,kind,day:today})});
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3800)}
 const paw=c=>`<svg viewBox="0 0 24 24" class="${c||''}"><ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="5" cy="9" r="2.6"/><circle cx="9.5" cy="5" r="2.6"/><circle cx="14.5" cy="5" r="2.6"/><circle cx="19" cy="9" r="2.6"/></svg>`;
 const active=()=>Q.filter(q=>!q.cond||q.cond(draft));
@@ -328,6 +329,7 @@ async function answer(v){
   const ok=$('ok');if(ok){ok.disabled=true;ok.textContent='Kaydediliyor…'}
   try{
     await rpc('save_entry',{p_token:token,p_day:today,p_answers:draft});
+    notify('entry').catch(()=>{});
     await refresh();screen('sum');view='other';renderSum();
   }catch(e){
     $('saveErr').hidden=false;$('saveErr').textContent='Kaydedilemedi, internetini kontrol edip tekrar dene.';
@@ -379,7 +381,7 @@ $('edit').onclick=()=>{draft=Object.assign({},entry(me,today)||{});step=0;screen
 $('poke').onclick=async()=>{
   const o=OTHER[me];$('poke').disabled=true;
   try{
-    const r=await fetch(`${SB}/functions/v1/poke`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({token})});
+    const r=await notify('poke');
     const j=await r.json().catch(()=>({}));
     if(r.status===429){toast('Biraz bekle, 10 dakikada bir dürtebilirsin 🐾');lastPoke=new Date();}
     else if(!r.ok)throw 0;

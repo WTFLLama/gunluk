@@ -5,7 +5,7 @@ self.addEventListener('push', (e) => {
   let d = { title: 'Pati Günlüğü', body: 'Seni dürttüler! 👉' };
   try { d = Object.assign(d, e.data.json()); } catch (_) {}
   e.waitUntil(self.registration.showNotification(d.title, {
-    body: d.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'poke', renotify: true
+    body: d.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'pati', renotify: true
   }));
 });
 
